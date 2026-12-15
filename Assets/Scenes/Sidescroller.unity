@@ -4272,6 +4272,14 @@ PrefabInstance:
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: smashSprite
+      value: 
+      objectReference: {fileID: -2173019942337699389, guid: 73c0a49c9801d4441a56162d5ef53d47, type: 3}
+    - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: wallSmashForce
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
       propertyPath: groundCheckOffset.x
       value: -0.05
       objectReference: {fileID: 0}
