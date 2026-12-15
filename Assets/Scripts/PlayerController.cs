@@ -38,8 +38,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 rightWallCheckSize = new(0.1f, 0.5f);
     public LayerMask rightWallCheckMask;
 
-    public float wallSmashForce = 10f;
-    public bool isSmacking = false;
+    public float wallSmashForce = 10f;//for wall smash
 
     private float acceleration;
     private float deceleration;
@@ -50,18 +49,18 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 velocity;
 
-    private bool isTouchingLeftWall = false;
-    private bool isTouchingRightWall = false;
-    private bool isGrounded = false;
-    private bool isJumping = false;
+    private bool isTouchingLeftWall = false;//toCheck if player is touching left wall
+    private bool isTouchingRightWall = false;//toCheck if player is touching right wall
+    private bool isGrounded = false;//toCheck if player is touching the ground
+    private bool isJumping = false;//toCheck if player is jumping
 
     private FacingDirection facingDirection = FacingDirection.right;
 
     private Keyboard keyboard;
     private Mouse mouse;
 
-    private float duration = 0.5f;
-    private float dashTimer = 0f;
+    private float duration = 0.5f;//dash cooldown duration
+    private float dashTimer = 0f;//dash cooldown timer
 
     void Start()
     {
@@ -87,7 +86,7 @@ public class PlayerController : MonoBehaviour
             canDash = false;
         }
 
-        if (canDash == false)
+        if (canDash == false)//wait for dash cooldown then reset canDash to true
         {
             dashTimer += Time.deltaTime;
             if (dashTimer >= duration)
@@ -103,10 +102,8 @@ public class PlayerController : MonoBehaviour
 
         Vector2 playerInput = new ();
 
-        if (mouse.leftButton.isPressed)
+        if (mouse.leftButton.isPressed)//if the player is touching a wall and facing that wall, then wall smash
         {
-            isSmacking = true;
-
             if (isTouchingLeftWall == true && facingDirection == FacingDirection.left)
             {
                 wallSmack(wallSmashForce);
@@ -131,15 +128,15 @@ public class PlayerController : MonoBehaviour
 
         if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
-            doubleJumpCheck = true;
+            doubleJumpCheck = true;//if jumping from the ground, reset double jump check to true
             isJumping = true;
         }
 
-        if (isGrounded == false)
+        if (isGrounded == false)//if the player is not grounded
         {
             if (keyboard.spaceKey.wasPressedThisFrame && doubleJumpCheck == true)
             {
-                doubleJump();
+                doubleJump();//if the player is not grounded and double jump is available, perform double jump
             }
         }
 
@@ -158,7 +155,6 @@ public class PlayerController : MonoBehaviour
             velocity.x = Mathf.MoveTowards(velocity.x, 0, deceleration * Time.deltaTime);
         }
     }
-
 
     private void FixedUpdate()
     {
@@ -182,13 +178,13 @@ public class PlayerController : MonoBehaviour
     }
 
     private void wallSmack(float direction)
-    {
+    { //wall smash function, direction is either positive or negative depending on which wall the player is facing
         velocity.x = maxSpeed * dashAmount * direction;
         velocity.y = jumpVelocity/2;
     }
 
     private void doubleJump()
-    {
+    { //double jump function, performs a double jump if the player is not grounded and double jump is available
         if (IsGrounded() == false && doubleJumpCheck == true)
         {
             isJumping = true;
@@ -197,7 +193,7 @@ public class PlayerController : MonoBehaviour
     }
 
     private void dash()
-    {
+    { //dash function, performs a dash in the direction the player is facing if dash is available
         if(canDash == true)
         {
             if (facingDirection == FacingDirection.right)
@@ -221,7 +217,7 @@ public class PlayerController : MonoBehaviour
     }
 
     private void CheckForLeftWall()
-    {
+    { //check for left wall function, sets isTouchingLeftWall to true if the player is touching a left wall
         isTouchingLeftWall = Physics2D.OverlapBox(
             transform.position + (Vector3)leftWallCheckOffset,
             leftWallCheckSize,
@@ -230,7 +226,7 @@ public class PlayerController : MonoBehaviour
     }
 
     private void CheckForRightWall()
-    {
+    { //check for right wall function, sets isTouchingRightWall to true if the player is touching a right wall
         isTouchingRightWall = Physics2D.OverlapBox(
             transform.position + (Vector3)rightWallCheckOffset,
             rightWallCheckSize,
@@ -250,12 +246,12 @@ public class PlayerController : MonoBehaviour
     }
 
     public bool IsTouchingLeftWall()
-    {
+    { //returns true if the player is touching a left wall
         return isTouchingLeftWall;
     }
 
     public bool IsTouchingRightWall()
-    {
+    { //returns true if the player is touching a right wall
         return isTouchingRightWall;
     }
 
@@ -265,7 +261,7 @@ public class PlayerController : MonoBehaviour
     }
 
     public void OnDrawGizmos()
-    {
+    { //draws gizmos for ground and wall checks
         Gizmos.DrawWireCube(transform.position + (Vector3)groundCheckOffset, groundCheckSize);
         Gizmos.DrawWireCube(transform.position + (Vector3)leftWallCheckOffset, leftWallCheckSize);
         Gizmos.DrawWireCube(transform.position + (Vector3)rightWallCheckOffset, rightWallCheckSize);
