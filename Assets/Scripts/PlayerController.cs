@@ -30,6 +30,17 @@ public class PlayerController : MonoBehaviour
     public Vector2 groundCheckSize = new(0.5f, 0.1f);
     public LayerMask groundCheckMask;
 
+    [Header("Wall Checking")]
+    public Vector2 leftWallCheckOffset = new (-0.5f, 0f);
+    public Vector2 leftWallCheckSize = new(0.1f, 0.5f);
+    public LayerMask leftWallCheckMask;
+    public Vector2 rightWallCheckOffset = new(0.5f, 0f);
+    public Vector2 rightWallCheckSize = new(0.1f, 0.5f);
+    public LayerMask rightWallCheckMask;
+
+    public float wallSmashForce = 10f;
+    public bool isSmacking = false;
+
     private float acceleration;
     private float deceleration;
 
@@ -39,12 +50,15 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 velocity;
 
+    private bool isTouchingLeftWall = false;
+    private bool isTouchingRightWall = false;
     private bool isGrounded = false;
     private bool isJumping = false;
 
     private FacingDirection facingDirection = FacingDirection.right;
 
     private Keyboard keyboard;
+    private Mouse mouse;
 
     private float duration = 0.5f;
     private float dashTimer = 0f;
@@ -61,10 +75,12 @@ public class PlayerController : MonoBehaviour
         terminalVelocity = gravity;
 
         keyboard = Keyboard.current;
+        mouse = Mouse.current;
     }
 
     void Update()
     {
+
         if (keyboard.shiftKey.isPressed && canDash)//for dash
         {
             dash();
@@ -82,8 +98,24 @@ public class PlayerController : MonoBehaviour
         }
 
         CheckForGround();
+        CheckForLeftWall();
+        CheckForRightWall();
 
         Vector2 playerInput = new ();
+
+        if (mouse.leftButton.isPressed)
+        {
+            isSmacking = true;
+
+            if (isTouchingLeftWall == true && facingDirection == FacingDirection.left)
+            {
+                wallSmack(wallSmashForce);
+            }
+            else if (isTouchingRightWall == true && facingDirection == FacingDirection.right)
+            {
+                wallSmack(-wallSmashForce);
+            }
+        }
 
         if (keyboard.aKey.isPressed)
         {
@@ -127,6 +159,7 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+
     private void FixedUpdate()
     {
         if (!isGrounded)
@@ -146,6 +179,12 @@ public class PlayerController : MonoBehaviour
         }
         
         body2D.linearVelocity = velocity;
+    }
+
+    private void wallSmack(float direction)
+    {
+        velocity.x = maxSpeed * dashAmount * direction;
+        velocity.y = jumpVelocity/2;
     }
 
     private void doubleJump()
@@ -181,6 +220,25 @@ public class PlayerController : MonoBehaviour
             groundCheckMask);
     }
 
+    private void CheckForLeftWall()
+    {
+        isTouchingLeftWall = Physics2D.OverlapBox(
+            transform.position + (Vector3)leftWallCheckOffset,
+            leftWallCheckSize,
+            0,
+            leftWallCheckMask);
+    }
+
+    private void CheckForRightWall()
+    {
+        isTouchingRightWall = Physics2D.OverlapBox(
+            transform.position + (Vector3)rightWallCheckOffset,
+            rightWallCheckSize,
+            0,
+            rightWallCheckMask);
+    }
+
+
     public bool IsWalking()
     {
         return velocity.x != 0;
@@ -191,6 +249,16 @@ public class PlayerController : MonoBehaviour
         return isGrounded;
     }
 
+    public bool IsTouchingLeftWall()
+    {
+        return isTouchingLeftWall;
+    }
+
+    public bool IsTouchingRightWall()
+    {
+        return isTouchingRightWall;
+    }
+
     public FacingDirection GetFacingDirection()
     {
         return facingDirection;
@@ -199,5 +267,7 @@ public class PlayerController : MonoBehaviour
     public void OnDrawGizmos()
     {
         Gizmos.DrawWireCube(transform.position + (Vector3)groundCheckOffset, groundCheckSize);
+        Gizmos.DrawWireCube(transform.position + (Vector3)leftWallCheckOffset, leftWallCheckSize);
+        Gizmos.DrawWireCube(transform.position + (Vector3)rightWallCheckOffset, rightWallCheckSize);
     }
 }
