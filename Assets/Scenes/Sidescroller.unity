@@ -4255,12 +4255,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5278353542375887386, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: m_BodyType
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
       propertyPath: apexTime
       value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
       propertyPath: apexHeight
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: dashAmount
       value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 7428298229329625348, guid: c0063abd85bf41b4faef95c439286949, type: 3}
@@ -4274,6 +4282,18 @@ PrefabInstance:
     - target: {fileID: 8927549095852432977, guid: c0063abd85bf41b4faef95c439286949, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8973109685060649709, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: m_Size.y
+      value: 0.914317
+      objectReference: {fileID: 0}
+    - target: {fileID: 8973109685060649709, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.050000012
+      objectReference: {fileID: 0}
+    - target: {fileID: 8973109685060649709, guid: c0063abd85bf41b4faef95c439286949, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.10715848
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

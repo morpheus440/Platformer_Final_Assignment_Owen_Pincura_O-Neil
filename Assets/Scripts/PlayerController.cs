@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 
 public class PlayerController : MonoBehaviour
 {
-    // Debug.DrawRay(transform.position, Vector3.down * 1f, Color.red);
 
     public enum FacingDirection
     {
@@ -17,10 +17,13 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed = 5f;
     public float accelerationTime = 0.25f;
     public float decelerationTime = 0.15f;
+    public bool canDash = true;
+    public float dashAmount = 10f;
 
     [Header("Vertical")]
     public float apexHeight = 3f;
     public float apexTime = 0.5f;
+    public bool doubleJumpCheck = true;
 
     [Header("Ground Checking")]
     public Vector2 groundCheckOffset = new (0f, -0.65f);
@@ -43,6 +46,9 @@ public class PlayerController : MonoBehaviour
 
     private Keyboard keyboard;
 
+    private float duration = 0.5f;
+    private float dashTimer = 0f;
+
     void Start()
     {
         body2D.gravityScale = 0;
@@ -59,6 +65,22 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (keyboard.shiftKey.isPressed && canDash)//for dash
+        {
+            dash();
+            canDash = false;
+        }
+
+        if (canDash == false)
+        {
+            dashTimer += Time.deltaTime;
+            if (dashTimer >= duration)
+            {
+                dashTimer = 0;
+                canDash = true;
+            }
+        }
+
         CheckForGround();
 
         Vector2 playerInput = new ();
@@ -77,7 +99,16 @@ public class PlayerController : MonoBehaviour
 
         if (keyboard.spaceKey.wasPressedThisFrame && isGrounded)
         {
+            doubleJumpCheck = true;
             isJumping = true;
+        }
+
+        if (isGrounded == false)
+        {
+            if (keyboard.spaceKey.wasPressedThisFrame && doubleJumpCheck == true)
+            {
+                doubleJump();
+            }
         }
 
         MovementUpdate(playerInput);
@@ -115,6 +146,30 @@ public class PlayerController : MonoBehaviour
         }
         
         body2D.linearVelocity = velocity;
+    }
+
+    private void doubleJump()
+    {
+        if (IsGrounded() == false && doubleJumpCheck == true)
+        {
+            isJumping = true;
+            doubleJumpCheck = false;
+        }
+    }
+
+    private void dash()
+    {
+        if(canDash == true)
+        {
+            if (facingDirection == FacingDirection.right)
+            {
+                velocity.x = maxSpeed * dashAmount;
+            }
+            else if (facingDirection == FacingDirection.left)
+            {
+                velocity.x = -maxSpeed * dashAmount;
+            }
+        }
     }
 
     private void CheckForGround()
